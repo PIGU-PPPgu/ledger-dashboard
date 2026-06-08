@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>💰 智能记账大屏</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif;
+    background: #0f0f1a;
+    color: #e0e0e0;
+    min-height: 100vh;
+    padding: 24px;
+  }
+  .header {
+    text-align: center;
+    padding: 20px 0 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    margin-bottom: 24px;
+  }
+  .header h1 {
+    font-size: 28px;
+    font-weight: 700;
+    background: linear-gradient(135deg, #667eea, #764ba2, #f093fb);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: 2px;
+  }
+  .header .sub { color: #888; font-size: 13px; margin-top: 6px; }
+  .header .update-time { color: #555; font-size: 11px; margin-top: 4px; }
+  
+  /* KPI Cards */
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .kpi-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 16px;
+    padding: 20px;
+    text-align: center;
+    backdrop-filter: blur(10px);
+  }
+  .kpi-card .label { font-size: 12px; color: #888; text-transform: uppercase; letter-spacing: 1px; }
+  .kpi-card .value {
+    font-size: 32px;
+    font-weight: 700;
+    margin: 8px 0;
+    font-variant-numeric: tabular-nums;
+  }
+  .kpi-card .value.expense { color: #ff6b6b; }
+  .kpi-card .value.income { color: #51cf66; }
+  .kpi-card .value.balance { color: #74c0fc; }
+  .kpi-card .value.avg { color: #ffd43b; }
+  .kpi-card .sub { font-size: 11px; color: #666; }
+  
+  /* Chart Grid */
+  .chart-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .chart-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 16px;
+    padding: 20px;
+  }
+  .chart-card h3 {
+    font-size: 14px;
+    font-weight: 600;
+    color: #bbb;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .chart-card h3 .icon { font-size: 16px; }
+  .chart-container { position: relative; width: 100%; }
+  
+  /* Full width chart */
+  .chart-full {
+    grid-column: 1 / -1;
+  }
+  
+  /* Table */
+  .table-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 24px;
+  }
+  .table-card h3 {
+    font-size: 14px;
+    font-weight: 600;
+    color: #bbb;
+    margin-bottom: 12px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  th {
+    text-align: left;
+    padding: 8px 12px;
+    color: #666;
+    font-weight: 500;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  td {
+    padding: 10px 12px;
+    border-bottom: 1px solid rgba(255,255,255,0.03);
+  }
+  tr:hover { background: rgba(255,255,255,0.02); }
+  .cat-tag {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 10px;
+    font-size: 11px;
+    color: white;
+    font-weight: 500;
+  }
+  
+  /* Responsive */
+  @media (max-width: 768px) {
+    .kpi-row { grid-template-columns: repeat(2, 1fr); }
+    .chart-grid { grid-template-columns: 1fr; }
+  }
+  
+  /* Footer */
+  .footer {
+    text-align: center;
+    padding: 20px;
+    color: #444;
+    font-size: 11px;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>💰 智能记账数据大屏</h1>
+  <div class="sub">2026年6月 · 共 1 条记录 · 本月 1 笔支出</div>
+  <div class="update-time">数据更新于 2026-06-08 19:15</div>
+</div>
+
+<!-- KPI -->
+<div class="kpi-row">
+  <div class="kpi-card">
+    <div class="label">本月支出</div>
+    <div class="value expense">¥18.5</div>
+    <div class="sub">日均 ¥2.3</div>
+  </div>
+  <div class="kpi-card">
+    <div class="label">本月收入</div>
+    <div class="value income">¥0.0</div>
+  </div>
+  <div class="kpi-card">
+    <div class="label">本月结余</div>
+    <div class="value balance">¥-18.5</div>
+  </div>
+  <div class="kpi-card">
+    <div class="label">日均消费</div>
+    <div class="value avg">¥2.3</div>
+    <div class="sub">按 8 天计算</div>
+  </div>
+</div>
+
+<!-- Charts Row 1 -->
+<div class="chart-grid">
+  <div class="chart-card">
+    <h3><span class="icon">🍩</span> 支出分类占比</h3>
+    <div class="chart-container" style="height:280px">
+      <canvas id="catChart"></canvas>
+    </div>
+  </div>
+  <div class="chart-card">
+    <h3><span class="icon">📊</span> 二级分类 TOP 10</h3>
+    <div class="chart-container" style="height:280px">
+      <canvas id="subcatChart"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- Charts Row 2 -->
+<div class="chart-grid">
+  <div class="chart-card chart-full">
+    <h3><span class="icon">📈</span> 每日消费趋势</h3>
+    <div class="chart-container" style="height:220px">
+      <canvas id="dailyChart"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- Charts Row 3 -->
+<div class="chart-grid">
+  <div class="chart-card">
+    <h3><span class="icon">💳</span> 支付方式分布</h3>
+    <div class="chart-container" style="height:240px">
+      <canvas id="payChart"></canvas>
+    </div>
+  </div>
+  <div class="chart-card">
+    <h3><span class="icon">📅</span> 星期消费规律</h3>
+    <div class="chart-container" style="height:240px">
+      <canvas id="weekChart"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- Recent Table -->
+<div class="table-card">
+  <h3>📋 最近记录</h3>
+  <table>
+    <thead>
+      <tr><th>日期</th><th>描述</th><th>金额</th><th>分类</th><th>支付</th><th>状态</th></tr>
+    </thead>
+    <tbody>
+      
+        <tr>
+          <td>2026-06-08</td>
+          <td>午餐 - 黄焖鸡</td>
+          <td style="color:#E74C3C">-¥18.5</td>
+          <td><span class="cat-tag" style="background:#607D8B">-</span></td>
+          <td>微信</td>
+          <td>✅</td>
+        </tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="footer">
+  Powered by Hermes AI · 数据来自 Notion 记账本 · 每日自动刷新
+</div>
+
+<script>
+const defaultFont = { family: '-apple-system, sans-serif', size: 11 };
+Chart.defaults.color = '#888';
+Chart.defaults.font = defaultFont;
+
+// Category Doughnut
+new Chart(document.getElementById('catChart'), {
+  type: 'doughnut',
+  data: {
+    labels: [""],
+    datasets: [{ data: [18.5], backgroundColor: ["#607D8B"], borderWidth: 0, hoverOffset: 8 }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    cutout: '60%',
+    plugins: {
+      legend: { position: 'right', labels: { padding: 12, usePointStyle: true, pointStyle: 'circle' } }
+    }
+  }
+});
+
+// Sub-category Top 10 Horizontal Bar
+new Chart(document.getElementById('subcatChart'), {
+  type: 'bar',
+  data: {
+    labels: [""],
+    datasets: [{ data: [18.5], backgroundColor: 'rgba(102,126,234,0.6)', borderColor: 'rgba(102,126,234,1)', borderWidth: 1, borderRadius: 4 }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    indexAxis: 'y',
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { color: 'rgba(255,255,255,0.04)' } },
+      y: { grid: { display: false } }
+    }
+  }
+});
+
+// Daily Trend
+new Chart(document.getElementById('dailyChart'), {
+  type: 'line',
+  data: {
+    labels: ["08"],
+    datasets: [{
+      data: [18.5],
+      borderColor: '#667eea',
+      backgroundColor: 'rgba(102,126,234,0.1)',
+      fill: true,
+      tension: 0.4,
+      pointRadius: 3,
+      pointBackgroundColor: '#667eea'
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      y: { grid: { color: 'rgba(255,255,255,0.04)' } },
+      x: { grid: { display: false } }
+    }
+  }
+});
+
+// Payment Doughnut
+new Chart(document.getElementById('payChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ["\u5fae\u4fe1"],
+    datasets: [{ data: [18.5], backgroundColor: ["#07C160"], borderWidth: 0, hoverOffset: 6 }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    cutout: '55%',
+    plugins: {
+      legend: { position: 'bottom', labels: { padding: 10, usePointStyle: true, pointStyle: 'circle' } }
+    }
+  }
+});
+
+// Weekday Pattern
+new Chart(document.getElementById('weekChart'), {
+  type: 'bar',
+  data: {
+    labels: ["\u5468\u4e00", "\u5468\u4e8c", "\u5468\u4e09", "\u5468\u56db", "\u5468\u4e94", "\u5468\u516d", "\u5468\u65e5"],
+    datasets: [{
+      data: [18.5, 0, 0, 0, 0, 0, 0],
+      backgroundColor: ['rgba(102,126,234,0.5)','rgba(102,126,234,0.5)','rgba(102,126,234,0.5)',
+                         'rgba(102,126,234,0.5)','rgba(102,126,234,0.5)',
+                         'rgba(240,147,251,0.5)','rgba(240,147,251,0.5)'],
+      borderRadius: 6
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      y: { grid: { color: 'rgba(255,255,255,0.04)' } },
+      x: { grid: { display: false } }
+    }
+  }
+});
+</script>
+</body>
+</html>
